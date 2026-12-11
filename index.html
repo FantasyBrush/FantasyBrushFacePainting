@@ -79,7 +79,7 @@ details p{padding-bottom:12px}
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 @media(max-width:760px){.contact{grid-template-columns:1fr}}
 .slides{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:var(--paper)}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
 .slides img.on{opacity:1}
 .slides img.fit{object-fit:contain}
 .ways{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:20px}
@@ -251,11 +251,16 @@ document.querySelectorAll('.book').forEach(function(b){b.addEventListener('click
 document.getElementById('close').addEventListener('click',function(){d.close()});
 d.addEventListener('click',function(e){if(e.target===d)d.close()});
 document.getElementById('yr').textContent=new Date().getFullYear();
-/* Free form option: this opens the visitor's email app. To receive submissions silently, swap in Web3Forms or Formspree (both free) at deploy time. */
-f.addEventListener('submit',function(e){e.preventDefault();var v=new FormData(f);
-var body='Name: '+v.get('first')+' '+v.get('last')+'\nEmail: '+v.get('email')+'\nPhone: '+v.get('phone')+'\n\n'+v.get('msg');
-location.href='mailto:fantasybrushfp@gmail.com?subject='+encodeURIComponent('Booking request from '+v.get('first')+' '+v.get('last'))+'&body='+encodeURIComponent(body);
-document.getElementById('formbox').style.display='none';document.getElementById('thanks').classList.add('on');f.reset()});
+/* Form sends through Web3Forms (free); falls back to the visitor's email app if that fails. */
+f.addEventListener('submit',function(e){e.preventDefault();var v=new FormData(f),btn=f.querySelector('button[type=submit]'),thanks=document.getElementById('thanks');
+var name=v.get('first')+' '+v.get('last');btn.disabled=true;btn.textContent='Sending...';
+function done(msg){document.getElementById('formbox').style.display='none';thanks.innerHTML=msg;thanks.classList.add('on');f.reset();btn.disabled=false;btn.textContent='Send request'}
+var ok='<b>Thank you!</b> We received your request and will reply shortly from fantasybrushfp@gmail.com or by text. Need a faster reply? Text us anytime at <a href="sms:+19294744803">(929) 474-4803</a> or message us on Instagram!';
+fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:'9cbe21f3-73dd-4c84-99cd-6b5e60b8b797',subject:'Booking request from '+name,from_name:'Fantasy Brush website',name:name,email:v.get('email'),phone:v.get('phone'),message:v.get('msg'),botcheck:''})})
+.then(function(r){return r.json()}).then(function(j){if(!j.success)throw 0;done(ok)})
+.catch(function(){var body='Name: '+name+'\nEmail: '+v.get('email')+'\nPhone: '+v.get('phone')+'\n\n'+v.get('msg');
+location.href='mailto:fantasybrushfp@gmail.com?subject='+encodeURIComponent('Booking request from '+name)+'&body='+encodeURIComponent(body);
+done('<b>Almost done!</b> We could not send this automatically, so your email app should open with your request ready. Please press send, or text us at <a href="sms:+19294744803">(929) 474-4803</a>.')})});
 
 (function(){var box=document.getElementById('slides');if(!box)return;
 var first=box.querySelector('img'),seen={};seen[first.src]=1;
@@ -263,7 +268,7 @@ document.querySelectorAll('.gallery img').forEach(function(g){if(seen[g.src])ret
 var i=document.createElement('img');i.src=g.src;i.alt=g.alt;i.loading='lazy';if(/^Collection/.test(g.alt))i.className='fit';box.appendChild(i)});
 var s=box.querySelectorAll('img'),n=0,t;
 function go(){s[n].classList.remove('on');n=(n+1)%s.length;s[n].classList.add('on')}
-function play(){if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(go,3200)}
+function play(){if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(go,2000)}
 box.addEventListener('mouseenter',function(){clearInterval(t)});box.addEventListener('mouseleave',play);play()})();
 /* Google Analytics: paste your GA4 snippet here once you have your Measurement ID. */
 </script>
